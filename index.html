@@ -59,6 +59,7 @@
   table.ing{width:100%;border-collapse:collapse;align-self:start}
   table.ing td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
   table.ing tr:last-child td{border-bottom:0}
+  table.ing tbody+tbody tr:first-child td{padding-top:calc(7px + var(--gap-sm))}
   table.ing td.q{text-align:right;white-space:nowrap;font-weight:600;padding-left:var(--pad-sm);font-variant-numeric:tabular-nums}
   table.ing tr.h td{border:0;padding-top:var(--pad-sm);font-size:var(--t-sm);color:var(--muted);font-weight:500}
   .hint{display:block;font-size:var(--t-sm);color:var(--muted);font-weight:400}
@@ -335,10 +336,19 @@ const RYE={
 function build(ry, mi){
   const m=MODE[mi], P=RYE[ry], F=P.flour[mi], rg=Math.round(F*ry/100/5)*5;
   return {
-    ing:[['Вода 35–38 °C, тёпленькая',P.water,'water'],
-      [ry?'Мука пшеничная':'Мука общего назначения',F-rg,'flour'],
-      ...(ry?[['Мука ржаная',rg,'rye']]:[]),
-      ['Сахар',P.sugar,null,'sugar'],['Дрожжи сухие',7,null,'yeast'],['Соль',P.salt,null,'salt'],['Масло растительное',15,null,'oil']],
+    ing:[
+      [
+        ['Вода 35–38 °C, тёпленькая',P.water,'water'],
+        ['Дрожжи сухие',7,null,'yeast'],
+        ['Сахар',P.sugar,null,'sugar','1 ч. л. в воду, остальное — к муке']
+      ],
+      [
+        [ry?'Мука пшеничная':'Мука общего назначения',F-rg,'flour'],
+        ...(ry?[['Мука ржаная',rg,'rye']]:[]),
+        ['Соль',P.salt,null,'salt'],
+        ['Масло растительное',15,null,'oil','Влить после соединения смесей']
+      ]
+    ],
     steps:[`Дрожжи и 1 ч. л. сахара — в тёпленькую воду. Пока пенятся (5–10 мин): смешать ${ry?'обе муки':'муку'} с солью и остальным сахаром.`,
       P.knead && mi ? P.knead : m.knead+(ry&&mi===1?' С рожью липче — мукой не забивать.':''),
       'Скатать шар. С заморозкой — разделить пополам и скатать два шара.',
@@ -377,7 +387,7 @@ function spoonErr(tsp){
 }
 // Для каждого рецепта — 4 объёма около 25/50/75/100%, при которых граммы и ложки выходят круглыми
 function stops(r){
-  const ing=r.ing;
+  const ing=r.ing.flat();
   const pick = t=>{
     const d = t>100 ? 10 : 5;
     let best=t, bestE=Infinity;
@@ -412,9 +422,15 @@ function qty(it,k){
   }
   return Math.round(g)+' г';
 }
-const flourG=(r,k)=>r.ing.filter(it=>!it[3]&&['flour','rye'].includes(it[2])).reduce((a,it)=>a+it[1],0)*k/100;
+const flourG=(r,k)=>r.ing.flat().filter(it=>!it[3]&&['flour','rye'].includes(it[2])).reduce((a,it)=>a+it[1],0)*k/100;
 function card(r,k){
-  const ing=r.ing.map(it=>`<tr><td>${it[0]}</td><td class="q">${qty(it,k)}</td></tr>`).join('');
+  const ing=r.ing.map(group=>{
+    const rows=group.map(it=>{
+      const hint=it[4]?`<span class="hint">${it[4]}</span>`:'';
+      return `<tr><td>${it[0]}${hint}</td><td class="q">${qty(it,k)}</td></tr>`;
+    }).join('');
+    return `<tbody>${rows}</tbody>`;
+  }).join('');
   const b=r.bake;
   return `<div class="cols"><table class="ing">${ing}</table><ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
     <div class="kpi"><div><b>Аэрогриль</b>${b.t}</div><div><b>Время</b>${b.time}</div><div><b>Готов в центре</b>${b.ready}</div><div><b>Резать через</b>${b.cool}</div></div>
