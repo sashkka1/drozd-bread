@@ -43,7 +43,21 @@
   .seg button.on{background:var(--surf);color:var(--text)}
   .tabs button{height:36px;padding:0 16px;font-size:15px}
   .tabs .ico{font-size:22px}
-  .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:var(--gap-sm) 0;display:flex;flex-wrap:wrap;gap:var(--gap-sm)}
+  .bar{position:sticky;top:0;z-index:5;background:var(--bg);padding:var(--gap-sm) 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap-sm)}
+  .picker{position:relative;min-width:0}
+  .picker summary,.choice,.addition{border:0;border-radius:var(--r-pill);background:var(--field);color:var(--text);font:500 var(--t-base) var(--sans);cursor:pointer}
+  .picker summary{display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 10px;text-align:center;list-style:none}
+  .picker summary::-webkit-details-marker{display:none}
+  .picker summary::marker{content:''}
+  .choices{position:absolute;top:calc(100% + 4px);left:0;right:0;z-index:1;display:grid;gap:2px;padding:4px;border-radius:var(--r);background:var(--surf);box-shadow:var(--pop-sh)}
+  .choice{min-height:40px;padding:4px 6px;background:var(--surf)}
+  .choice[aria-pressed="true"],.choice:hover{background:var(--sel)}
+  .picker summary:focus,.choice:focus,.addition:focus{outline:none}
+  .picker summary:focus-visible,.choice:focus-visible,.addition:focus-visible{background:var(--sel);color:var(--accent)}
+  .additions{display:flex;justify-content:center;gap:var(--gap-sm);grid-column:1/-1}
+  .addition{min-height:40px;padding:0 12px;white-space:nowrap}
+  .addition[aria-pressed="true"]{background:var(--accent);color:var(--on-accent)}
+  .addition[aria-pressed="true"]:focus-visible{background:var(--on-accent);color:var(--accent)}
   .page{display:none}.page.on{display:block}
   .card{background:var(--surf);border-radius:var(--r);padding:var(--pad)}
   table.rec{width:100%;border-collapse:collapse;background:var(--surf);border-radius:var(--r);overflow:hidden}
@@ -54,7 +68,7 @@
   .sl .ico{font-size:24px}
   .sl input{flex:1;min-width:0;height:28px;accent-color:var(--accent)}
   .sl input:focus-visible{outline:2px solid var(--accent);outline-offset:4px}.sl input:focus:not(:focus-visible){outline:none}
-  .sl output{font-weight:600;min-width:64px;font-variant-numeric:tabular-nums}
+  .sl output{font-weight:600;min-width:64px;white-space:nowrap;font-variant-numeric:tabular-nums}
   .cols{display:grid;grid-template-columns:minmax(220px,1fr) 1.4fr;gap:22px}
   table.ing{width:100%;border-collapse:collapse;align-self:start}
   table.ing td{padding:7px 0;border-bottom:1px solid var(--line);vertical-align:top}
@@ -99,7 +113,7 @@
     .top .tabs{order:3;width:100%}
     .seg button{flex:1;justify-content:center;height:40px;padding:0 10px}
     .tabs button{font-size:14px}
-    .bar{display:grid;grid-template-columns:1fr;gap:6px}
+    .bar{grid-template-columns:repeat(2,minmax(0,1fr))}
     .sl{padding-top:4px}
     table.kasha td{padding:var(--pad-sm) 12px}
     table.kasha td:first-child{width:96px}
@@ -124,13 +138,29 @@
 
   <div class="page on" id="p-rec">
     <div class="bar">
-      <div class="seg" data-k="main"><button data-v="g">граммы</button><button data-v="ml">миллилитры</button></div>
-      <div class="seg" data-k="small"><button data-v="sp">ложки</button><button data-v="g">граммы</button><button data-v="ml">мл</button></div>
-      <div class="seg" data-k="dens"><button data-v="0">Лепёшка</button><button data-v="1">Обычное</button><button data-v="2">Плотное</button></div>
-      <div class="seg" data-k="rye"><button data-v="0">0% ржи</button><button data-v="25">25%</button><button data-v="50">50%</button></div>
+      <details class="picker" name="recipe-parameter" data-k="main" data-label="Основные ингредиенты">
+        <summary>граммы</summary>
+        <div class="choices"><button type="button" class="choice" data-v="g">граммы</button><button type="button" class="choice" data-v="ml">миллилитры</button></div>
+      </details>
+      <details class="picker" name="recipe-parameter" data-k="small" data-label="Малые количества">
+        <summary>ложки</summary>
+        <div class="choices"><button type="button" class="choice" data-v="sp">ложки</button><button type="button" class="choice" data-v="g">граммы</button><button type="button" class="choice" data-v="ml">мл</button></div>
+      </details>
+      <details class="picker" name="recipe-parameter" data-k="dens" data-label="Тесто">
+        <summary>Обычное</summary>
+        <div class="choices"><button type="button" class="choice" data-v="0">Лепёшка</button><button type="button" class="choice" data-v="1">Обычное</button><button type="button" class="choice" data-v="2">Плотное</button></div>
+      </details>
+      <details class="picker" name="recipe-parameter" data-k="rye" data-label="Доля ржи">
+        <summary>0% ржи</summary>
+        <div class="choices"><button type="button" class="choice" data-v="0">0% ржи</button><button type="button" class="choice" data-v="25">25% ржи</button><button type="button" class="choice" data-v="50">50% ржи</button></div>
+      </details>
+      <div class="additions">
+        <button type="button" class="addition" data-k="egg" aria-pressed="false">Яйцо</button>
+        <button type="button" class="addition" data-k="butter" aria-pressed="false">Сливочное масло</button>
+      </div>
     </div>
     <div class="sl">
-      <label><span class="ico">🍞</span><input type="range" id="vol" min="0" max="5" step="1"><output id="volo"></output></label>
+      <label><span class="ico" aria-hidden="true">🍞</span><input type="range" id="vol" min="0" max="5" step="1" aria-label="Порция"><output id="volo" for="vol" aria-hidden="true"></output></label>
     </div>
     <div id="card" class="card"></div>
   </div>
@@ -169,12 +199,12 @@
       <div class="tile"><div class="pic">🧂</div><b>Соль до 2%</b><div class="dose">8 г на 400 г муки</div><p>Главный вкус: пресный хлеб чаще всего недосолен.</p></div>
       <div class="tile"><div class="pic">🌻</div><b>Растительное масло</b><div class="dose">1–2 ст. л.</div><p>Мякиш мягче, корка тоньше, дольше не черствеет.</p></div>
       <div class="tile"><div class="pic">🌱</div><b>Льняное масло</b><div class="dose">1 ст. л. в серый</div><p>Деревенский ореховый вкус. Горчит — в сладкий не надо.</p></div>
-      <div class="tile"><div class="pic">🧈</div><b>Сливочное масло</b><div class="dose">20–30 г</div><p>Молочный вкус, мякиш как у булки, румяная корка.</p></div>
+      <div class="tile"><div class="pic">🧈</div><b>Сливочное масло</b><div class="dose">25 г вместо растительного на 100%</div><p>Добавить размягчённым при замесе. Даёт сливочный вкус и мягкий мякиш.</p></div>
       <div class="tile"><div class="pic">🥛</div><b>Молоко</b><div class="dose">вместо половины воды</div><p>Мягче и слаще, корка темнее.</p></div>
       <div class="tile"><div class="pic">🍯</div><b>Мёд</b><div class="dose">вместо сахара</div><p>Аромат и тёмная корка.</p></div>
       <div class="tile"><div class="pic">🌿</div><b>Кориандр или тмин</b><div class="dose">1 ч. л. в серый</div><p>Вкус бородинского.</p></div>
       <div class="tile"><div class="pic">🌰</div><b>Семечки, кунжут</b><div class="dose">горсть</div><p>В тесто в конце замеса или сверху перед выпечкой.</p></div>
-      <div class="tile"><div class="pic">🥚</div><b>Яйцо</b><div class="dose">вместо 50 мл воды</div><p>Сдобный жёлтый мякиш.</p></div>
+      <div class="tile"><div class="pic">🥚</div><b>Яйцо</b><div class="dose">75% · 1 яйцо, 150% · 2 яйца, 225% · 3 яйца</div><p>На каждое яйцо вычти 50 мл из воды для выбранной порции. Даёт сдобный жёлтый мякиш.</p></div>
       <div class="tile"><div class="pic">❄️</div><b>Ночь в холодильнике</b><div class="dose">8–12 ч после замеса</div><p>Утром час в тепле — и печь. Вкус глубже.</p></div>
     </div>
 
@@ -325,42 +355,56 @@ const TSP = {yeast:3.2, salt:7, sugar:5, honey:7, vinegar:5, oil:4.5, malt:3, co
 
 // Один рецепт: мука — по режиму теста, остальное — по доле ржи
 const MODE=[
-  {n:'Лепёшка', dt:-5, knead:'Всё соединить, влить масло и перемешать 3–5 минут до гладкости. Тесто жидкое — муку не добавлять.'},
-  {n:'Обычное', dt:0, knead:'Всё соединить, влить масло и месить 8–10 минут. Тесто мягкое и липкое.'},
-  {n:'Плотное', dt:2, knead:'Всё соединить, влить масло и месить 10 минут, пока тесто не перестанет липнуть к рукам.'}];
+  {dt:-5, knead:'перемешать 3–5 минут до гладкости. Тесто жидкое — муку не добавлять.'},
+  {dt:0, knead:'месить 8–10 минут. Тесто мягкое и липкое.'},
+  {dt:2, knead:'месить 10 минут, пока тесто не перестанет липнуть к рукам.'}];
 const RYE={
   0:{flour:[390,425,455], water:250, sugar:35, salt:6, t:140, time:25, ready:'92–95 °C', cool:'1 ч'},
   25:{flour:[370,400,430], water:270, sugar:10, salt:8, t:150, time:28, ready:'94–96 °C', cool:'1–2 ч'},
   50:{flour:[370,400,430], water:300, sugar:10, salt:8, t:155, time:35, ready:'96–98 °C', cool:'3 ч',
-      knead:'Всё соединить, влить масло и вымешивать ложкой или мокрыми руками 5 минут. Тесто как густая замазка — мукой не забивать.'}};
-function build(ry, mi){
+      knead:'вымешивать ложкой или мокрыми руками 5 минут. Тесто как густая замазка — мукой не забивать.'}};
+const EGG_WEIGHT = 50;
+const EGG_STOPS = [75, 150, 225];
+const FLOUR_LIMIT = 450;
+function build(ry, mi, {eggCount, butter}){
   const m=MODE[mi], P=RYE[ry], F=P.flour[mi], rg=Math.round(F*ry/100/5)*5;
+  const fat = butter ? 'добавить размягчённое сливочное масло' : 'влить масло';
+  const knead = P.knead && mi ? P.knead : m.knead+(ry&&mi===1?' С рожью липче — мукой не забивать.':'');
   return {
+    eggCount,
     ing:[
       [
         ['Вода 35–38 °C, тёпленькая',P.water,'water'],
         ['Дрожжи сухие',7,null,'yeast'],
-        ['Сахар',P.sugar,null,'sugar','1 ч. л. в воду, остальное — к муке']
+        ['Сахар',P.sugar,null,'sugar','1 ч. л. в воду, остальное — к муке'],
+        ...(eggCount?[['Яйцо',eggCount,'egg',null,`Около ${EGG_WEIGHT} г без скорлупы на 1 шт.`]]:[])
       ],
       [
         [ry?'Мука пшеничная':'Мука общего назначения',F-rg,'flour'],
         ...(ry?[['Мука ржаная',rg,'rye']]:[]),
         ['Соль',P.salt,null,'salt'],
-        ['Масло растительное',15,null,'oil','Влить после соединения смесей']
+        butter ? ['Масло сливочное',25,null,'butter','Размягчить перед замесом']
+          : ['Масло растительное',15,null,'oil','Влить после соединения смесей']
       ]
     ],
-    steps:[`Дрожжи и 1 ч. л. сахара — в тёпленькую воду. Пока пенятся (5–10 мин): смешать ${ry?'обе муки':'муку'} с солью и остальным сахаром.`,
-      P.knead && mi ? P.knead : m.knead+(ry&&mi===1?' С рожью липче — мукой не забивать.':''),
-      'Скатать шар. С заморозкой — разделить пополам и скатать два шара.',
-      'Шар — в чашу на пергамент, накрыть, в тепло на 1–1,5 ч, до увеличения вдвое.',
-      ry?'Надрезать верх и печь.':'Сбрызнуть верх водой и печь.',
-      '❄ Второй шар — сразу, не давая подняться: на кусок пергамента, в пакет, выпустить воздух — в морозилку. До месяца.',
-      '❄→🍞 Вечером накануне — из морозилки в холодильник, в пакете, на 10–12 ч.',
-      'Утром — с пергаментом в чашу, 30–60 минут в тепле, пока не вырастет в 1,5–2 раза. Печь.'],
+    steps(parts){
+      return [
+        `Дрожжи и 1 ч. л. сахара — в тёпленькую воду. Пока пенятся (5–10 мин): смешать ${ry?'обе муки':'муку'} с солью и остальным сахаром.`,
+        ...(eggCount?[`Взболтать ${eggCount===1?'яйцо':'яйца'} вилкой и добавить в смесь с дрожжами.`]:[]),
+        `Всё соединить, ${fat} и ${knead}`,
+        parts>1 ? `Разделить тесто на ${parts} равные части и скатать шары.`
+          : 'Скатать шар. С заморозкой — разделить пополам и скатать два шара.',
+        'Шар — в чашу на пергамент, накрыть, в тепло на 1–1,5 ч, до увеличения вдвое.',
+        (ry?'Надрезать верх и печь.':'Сбрызнуть верх водой и печь.')+(parts>1?' Выпекать шары по очереди.':''),
+        `❄ ${parts>1?'Шары для заморозки':'Второй шар'} — сразу, не давая подняться: на пергамент, в пакет, выпустить воздух — в морозилку. До месяца.`,
+        '❄→🍞 Вечером накануне — из морозилки в холодильник, в пакете, на 10–12 ч.',
+        'Утром — с пергаментом в чашу, 30–60 минут в тепле, пока не вырастет в 1,5–2 раза. Печь.'
+      ];
+    },
     bake:{t:P.t+' °C', time:(P.time+m.dt)+' мин, без переворота', ready:P.ready, cool:mi===0&&!ry?'30 мин':P.cool}};
 }
 
-const S = Object.assign({main:'g', small:'sp', vi:3, rye:'0', dens:'1', theme:'graphite-8'}, JSON.parse(localStorage.getItem('bread-units')||'{}'));
+const S = Object.assign({main:'g', small:'sp', vi:3, eggVi:0, rye:'0', dens:'1', egg:false, butter:false, theme:'graphite-8'}, JSON.parse(localStorage.getItem('bread-units')||'{}'));
 delete S.k; delete S.v; delete S.vol;
 if(!['0','25','50'].includes(String(S.rye))) S.rye='0'; S.rye=String(S.rye);
 const FR = [[0,''],[0.25,'¼'],[1/3,'⅓'],[0.5,'½'],[2/3,'⅔'],[0.75,'¾'],[1,'']];
@@ -385,7 +429,7 @@ function spoonErr(tsp){
   const near = Math.min(Math.abs(u-Math.round(u*4)/4), Math.abs(u-Math.round(u*3)/3));
   return near/u;
 }
-// Для каждого рецепта — 4 объёма около 25/50/75/100%, при которых граммы и ложки выходят круглыми
+// Без яйца выбираем близкие к заданным порции с удобной граммовкой и долями ложек
 function stops(r){
   const ing=r.ing.flat();
   const pick = t=>{
@@ -406,9 +450,11 @@ function stops(r){
   };
   return [pick(25),pick(50),pick(75),100,pick(150),pick(200)];
 }
-function qty(it,k){
-  const raw=it[1]*k/100;
-  const g = it[3] || k===100 ? raw : roundTo(raw, step(raw));
+function qty(it,k,eggCount){
+  if(it[2]==='egg') return it[1]+' шт.';
+  const eggWater = it[2]==='water' && eggCount>0;
+  const raw=it[1]*k/100-(eggWater?EGG_WEIGHT*eggCount:0);
+  const g = it[3] || eggCount || k===100 ? raw : roundTo(raw, step(raw));
   if(it[3]){ // мелочь
     const tsp=g/TSP[it[3]];
     if(S.small==='sp') return spoon(tsp);
@@ -416,6 +462,7 @@ function qty(it,k){
     return num(g)+' г';
   }
   if(S.main==='ml'){
+    if(eggWater) return Math.round(g)+' мл';
     const v=g/DENS[it[2]], ml=roundTo(v, v>=100?10:5);
     const hint = DENS[it[2]]===1 ? '' : '<span class="hint">насыпью, не утрамбовывать</span>';
     return ml+' мл'+hint;
@@ -424,32 +471,81 @@ function qty(it,k){
 }
 const flourG=(r,k)=>r.ing.flat().filter(it=>!it[3]&&['flour','rye'].includes(it[2])).reduce((a,it)=>a+it[1],0)*k/100;
 function card(r,k){
+  const flour = flourG(r,k);
+  const parts = r.eggCount ? Math.ceil(flour/FLOUR_LIMIT) : 1;
+  const bakingShare = k/parts;
   const ing=r.ing.map(group=>{
     const rows=group.map(it=>{
       const hint=it[4]?`<span class="hint">${it[4]}</span>`:'';
-      return `<tr><td>${it[0]}${hint}</td><td class="q">${qty(it,k)}</td></tr>`;
+      return `<tr><td>${it[0]}${hint}</td><td class="q">${qty(it,k,r.eggCount)}</td></tr>`;
     }).join('');
     return `<tbody>${rows}</tbody>`;
   }).join('');
   const b=r.bake;
-  return `<div class="cols"><table class="ing">${ing}</table><ol>${r.steps.map(s=>`<li>${s}</li>`).join('')}</ol></div>
+  return `<div class="cols"><table class="ing">${ing}</table><ol>${r.steps(parts).map(s=>`<li>${s}</li>`).join('')}</ol></div>
     <div class="kpi"><div><b>Аэрогриль</b>${b.t}</div><div><b>Время</b>${b.time}</div><div><b>Готов в центре</b>${b.ready}</div><div><b>Резать через</b>${b.cool}</div></div>
-    ${k<=60?'<p class="note">Объём меньше — пеки на 8–10 минут меньше.</p>':k<100?'<p class="note">Объём меньше — пеки на 3–5 минут меньше.</p>':''}
-    ${flourG(r,k)>450?`<p class="note">Муки ${Math.round(flourG(r,k)/10)*10} г — в одну буханку не влезет: дели тесто на части по 300–400 г муки и пеки по очереди.</p>`:''}`;
+    ${bakingShare<=60?'<p class="note">Объём меньше — пеки на 8–10 минут меньше.</p>':bakingShare<100?'<p class="note">Объём меньше — пеки на 3–5 минут меньше.</p>':''}
+    ${parts>1?`<p class="note">Муки ${Math.round(flour)} г. В чашу помещается до ${FLOUR_LIMIT} г муки на одну выпечку.</p>`:''}
+    ${!r.eggCount&&flour>FLOUR_LIMIT?`<p class="note">Муки ${Math.round(flour/10)*10} г — в одну буханку не влезет: дели тесто на части по 300–400 г муки и пеки по очереди.</p>`:''}`;
 }
-const volEl=document.getElementById('vol'), cardEl=document.getElementById('card');
+const volEl=document.getElementById('vol'), volOutput=document.getElementById('volo'), cardEl=document.getElementById('card');
+const recipePickers = document.querySelectorAll('.picker');
+const additions = document.querySelectorAll('.addition');
 function render(){
-  const r=build(+S.rye,+S.dens), k=stops(r)[S.vi];
-  volEl.value=S.vi;
-  document.getElementById('volo').textContent=k+'%';
-  cardEl.innerHTML=card(r,k);
-  document.querySelectorAll('.seg[data-k]').forEach(s=>s.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.v===S[s.dataset.k])));
+  const index = S.egg ? S.eggVi : S.vi;
+  const eggCount = S.egg ? index+1 : 0;
+  const r=build(+S.rye,+S.dens,{eggCount,butter:S.butter});
+  const volumes = eggCount ? EGG_STOPS : stops(r);
+  const eggs = eggCount ? ` · ${eggCount} ${eggCount===1?'яйцо':'яйца'}` : '';
+  const volumeText = volumes[index]+'%'+eggs;
+  volEl.max=volumes.length-1;
+  volEl.value=index;
+  volEl.setAttribute('aria-valuetext',volumeText);
+  volOutput.textContent=volumeText;
+  cardEl.innerHTML=card(r,volumes[index]);
+  recipePickers.forEach(picker=>{
+    const summary = picker.querySelector('summary');
+    picker.querySelectorAll('.choice').forEach(button=>{
+      const selected = button.dataset.v===S[picker.dataset.k];
+      button.setAttribute('aria-pressed',selected);
+      if(selected){
+        summary.textContent=button.textContent;
+        summary.setAttribute('aria-label',picker.dataset.label+', '+button.textContent);
+      }
+    });
+  });
+  additions.forEach(button=>button.setAttribute('aria-pressed',S[button.dataset.k]));
   localStorage.setItem('bread-units',JSON.stringify(S));
 }
-document.querySelectorAll('.seg[data-k]').forEach(s=>s.addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b) return; S[s.dataset.k]=b.dataset.v; render();
+recipePickers.forEach(picker=>picker.addEventListener('click',event=>{
+  const choice = event.target.closest('.choice');
+  if(!choice) return;
+  S[picker.dataset.k]=choice.dataset.v;
+  picker.open=false;
+  picker.querySelector('summary').focus();
+  render();
 }));
-volEl.addEventListener('input',()=>{ S.vi=+volEl.value; render(); });
+document.addEventListener('click',event=>{
+  recipePickers.forEach(picker=>{
+    if(picker.open&&!picker.contains(event.target)) picker.open=false;
+  });
+});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape') return;
+  const picker = document.querySelector('.picker[open]');
+  if(!picker) return;
+  picker.open=false;
+  picker.querySelector('summary').focus();
+});
+additions.forEach(button=>button.addEventListener('click',()=>{
+  const key = button.dataset.k;
+  S[key]=!S[key];
+  render();
+}));
+volEl.addEventListener('input',()=>{
+  S[S.egg?'eggVi':'vi']=+volEl.value;
+  render();
+});
 // Пока страница открыта, экран телефона не гаснет
 let wake=null;
 async function keepAwake(){
